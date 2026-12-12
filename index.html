@@ -27,7 +27,7 @@
         <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-blue-600 text-white font-bold text-2xl mb-3">V</div>
         <h1 class="text-2xl font-bold text-slate-900">Portal Kasir Agen Voucher</h1>
         <p class="text-sm text-slate-500 mt-1">Masuk sebagai Admin atau Staf Lapangan</p>
-        <span class="inline-block mt-2 text-[11px] font-semibold bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full">Versi 1.6 &bull; Update 3 Desember 2026</span>
+        <span class="inline-block mt-2 text-[11px] font-semibold bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full">Versi 1.7 &bull; Update 12 Desember 2026</span>
       </div>
       <form id="loginForm" class="space-y-4">
         <div>
@@ -52,7 +52,7 @@
       <div>
         <div class="flex flex-wrap items-center gap-2">
           <h1 class="text-lg md:text-xl font-bold tracking-tight">Kasir & Manajemen Agen Voucher</h1>
-          <span class="text-[10px] font-bold uppercase tracking-wider bg-blue-600/30 text-blue-300 border border-blue-500/40 px-2 py-0.5 rounded-full">v1.6</span>
+          <span class="text-[10px] font-bold uppercase tracking-wider bg-blue-600/30 text-blue-300 border border-blue-500/40 px-2 py-0.5 rounded-full">v1.7</span>
         </div>
         <p class="text-xs text-slate-400">User: <span id="displayUser" class="text-white font-semibold"></span> (<span id="displayRole" class="uppercase text-amber-400 font-bold"></span>)</p>
       </div>
@@ -109,7 +109,9 @@
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label class="block text-xs font-semibold text-slate-600 mb-1">Pelanggan (Nama Agen)</label>
-                  <select id="jualAgen" onchange="onChangePelangganJual()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white font-semibold"></select>
+                  <select id="jualAgen" onchange="onChangePelangganJual()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white font-semibold">
+                    <option value="" selected disabled>-- Pilih Agen --</option>
+                  </select>
                 </div>
                 <div>
                   <label class="block text-xs font-semibold text-slate-600 mb-1">Periode Tagihan (Bulan/Tahun)</label>
@@ -122,6 +124,10 @@
               </div>
 
               <form id="formAddItemJual" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end bg-slate-50 p-3.5 rounded-lg border border-slate-200">
+                <div id="jualEditBanner" class="sm:col-span-12 hidden items-center justify-between bg-amber-50 border border-amber-300 px-3 py-2 rounded-lg">
+                  <span class="text-xs font-semibold text-amber-900">Mode Edit Baris Penjualan — Ubah data lalu klik <strong>Simpan Perubahan Baris</strong>.</span>
+                  <button type="button" onclick="batalEditItemJual()" class="text-xs font-bold text-amber-800 hover:underline">Batal Edit</button>
+                </div>
                 <div class="sm:col-span-5">
                   <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Barang (Paket & Harga)</label>
                   <select id="jualPaket" onchange="onSelectPaketJual()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white"></select>
@@ -142,7 +148,7 @@
                   Terjual: <strong id="jualPrevQty" class="text-blue-600">0 pcs</strong> &bull; Subtotal: <strong id="jualPrevSub" class="text-emerald-600">Rp 0</strong>
                 </div>
                 <div class="sm:col-span-5">
-                  <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-3 rounded-lg text-xs transition">
+                  <button type="submit" id="btnSubmitItemJual" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-3 rounded-lg text-xs transition">
                     + Tambah ke Daftar Transaksi
                   </button>
                 </div>
@@ -159,7 +165,7 @@
                       <th class="px-3 py-2 text-right">Rtr</th>
                       <th class="px-3 py-2 text-right">Laku</th>
                       <th class="px-3 py-2 text-right">Subtotal</th>
-                      <th class="px-3 py-2 text-center">Hapus</th>
+                      <th class="px-3 py-2 text-center">Aksi</th>
                     </tr>
                   </thead>
                   <tbody id="tbodyKeranjangJual" class="divide-y divide-slate-100"></tbody>
@@ -185,7 +191,10 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end pt-1">
                   <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Jumlah yang Dibayarkan (Rp)</label>
-                    <input type="number" id="jualBayar" min="0" value="0" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white font-bold text-emerald-700" oninput="onInputBayarJual()" />
+                    <div class="relative flex items-center">
+                      <span class="absolute left-3 text-xs font-bold text-slate-400 select-none">Rp</span>
+                      <input type="text" id="jualBayar" inputmode="numeric" value="0" placeholder="0" class="w-full pl-9 pr-3 py-2 rounded-lg border border-slate-300 text-sm bg-white font-bold font-struk text-emerald-700 text-right" oninput="onInputBayarJual()" />
+                    </div>
                   </div>
                   <div class="bg-rose-50 px-3.5 py-2 rounded-lg border border-rose-200 flex justify-between items-center">
                     <span class="text-xs font-bold text-rose-800">PIUTANG / KURANG BAYAR</span>
@@ -234,7 +243,7 @@
                 </div>
                 <div class="flex justify-between">
                   <span class="text-slate-500">Pelanggan     :</span>
-                  <span id="strukJualAgen" class="font-bold uppercase">-</span>
+                  <span id="strukJualAgen" class="font-bold uppercase">-- PILIH AGEN --</span>
                 </div>
                 <div class="flex justify-between">
                   <span class="text-slate-500">No. WA        :</span>
@@ -315,7 +324,9 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label class="block text-xs font-semibold text-slate-600 mb-1">Pelanggan (Nama Agen)</label>
-                  <select id="tmbAgen" onchange="onChangePelangganTambah()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white font-semibold"></select>
+                  <select id="tmbAgen" onchange="onChangePelangganTambah()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white font-semibold">
+                    <option value="" selected disabled>-- Pilih Agen --</option>
+                  </select>
                 </div>
                 <div>
                   <label class="block text-xs font-semibold text-slate-600 mb-1">Periode (Bulan/Tahun)</label>
@@ -324,6 +335,10 @@
               </div>
 
               <form id="formAddItemTambah" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end bg-slate-50 p-3.5 rounded-lg border border-slate-200">
+                <div id="tmbEditBanner" class="sm:col-span-12 hidden items-center justify-between bg-amber-50 border border-amber-300 px-3 py-2 rounded-lg">
+                  <span class="text-xs font-semibold text-amber-900">Mode Edit Baris Tambah Voucher — Ubah jumlah lalu klik <strong>Simpan Perubahan Baris</strong>.</span>
+                  <button type="button" onclick="batalEditItemTambah()" class="text-xs font-bold text-amber-800 hover:underline">Batal Edit</button>
+                </div>
                 <div class="sm:col-span-5">
                   <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Barang (Paket & Harga)</label>
                   <select id="tmbPaket" onchange="onSelectPaketTambah()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white"></select>
@@ -340,7 +355,7 @@
                   Akumulasi Stok Baru: <strong id="tmbPrevTotal" class="text-indigo-700">0 pcs</strong>
                 </div>
                 <div class="sm:col-span-5">
-                  <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-3 rounded-lg text-xs transition">
+                  <button type="submit" id="btnSubmitItemTambah" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-3 rounded-lg text-xs transition">
                     + Tambah ke Daftar Transaksi
                   </button>
                 </div>
@@ -355,7 +370,7 @@
                       <th class="px-3 py-2 text-right">Sisa Lama</th>
                       <th class="px-3 py-2 text-right">Voucher Baru</th>
                       <th class="px-3 py-2 text-right">Jumlah Stok</th>
-                      <th class="px-3 py-2 text-center">Hapus</th>
+                      <th class="px-3 py-2 text-center">Aksi</th>
                     </tr>
                   </thead>
                   <tbody id="tbodyKeranjangTambah" class="divide-y divide-slate-100"></tbody>
@@ -402,7 +417,7 @@
                 </div>
                 <div class="flex justify-between">
                   <span class="text-slate-500">Pelanggan     :</span>
-                  <span id="strukTmbAgen" class="font-bold uppercase">-</span>
+                  <span id="strukTmbAgen" class="font-bold uppercase">-- PILIH AGEN --</span>
                 </div>
                 <div class="flex justify-between">
                   <span class="text-slate-500">No. WA        :</span>
@@ -543,11 +558,17 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           
           <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-4">
-            <h2 class="text-base font-bold text-slate-800">1. Kelola Data Agen (Pelanggan)</h2>
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-bold text-slate-800">1. Kelola Data Agen (Pelanggan)</h2>
+              <span id="badgeEditAgen" class="hidden text-[11px] font-bold bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full">Mode Edit</span>
+            </div>
             <form id="formAddAgen" class="flex flex-col sm:flex-row gap-2">
               <input type="text" id="newNamaAgen" required placeholder="Nama Agen (mis: nova)" class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-sm" />
               <input type="text" id="newWaAgen" required placeholder="No WA (0812...)" class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-              <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2 rounded-lg text-sm">Tambah</button>
+              <div class="flex gap-1.5">
+                <button type="submit" id="btnSubmitAgen" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2 rounded-lg text-sm">Tambah</button>
+                <button type="button" id="btnBatalEditAgen" onclick="batalEditAgen()" class="hidden bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold px-3 py-2 rounded-lg text-sm">Batal</button>
+              </div>
             </form>
             <div class="overflow-x-auto border rounded-lg">
               <table class="w-full text-left text-sm">
@@ -555,7 +576,7 @@
                   <tr>
                     <th class="px-3 py-2">Nama Agen</th>
                     <th class="px-3 py-2">No WA</th>
-                    <th class="px-3 py-2 text-center">Hapus</th>
+                    <th class="px-3 py-2 text-center">Aksi</th>
                   </tr>
                 </thead>
                 <tbody id="tbodyMasterAgen" class="divide-y"></tbody>
@@ -564,11 +585,17 @@
           </div>
 
           <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-4">
-            <h2 class="text-base font-bold text-slate-800">2. Kelola Paket Voucher & Nominal</h2>
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-bold text-slate-800">2. Kelola Paket Voucher & Nominal</h2>
+              <span id="badgeEditVoucher" class="hidden text-[11px] font-bold bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full">Mode Edit</span>
+            </div>
             <form id="formAddVoucher" class="flex flex-col sm:flex-row gap-2">
               <input type="text" id="newNamaVoucher" required placeholder="Nama (mis: 4 jam)" class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-sm" />
               <input type="number" id="newNominalVoucher" required placeholder="Nominal (10000)" class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-              <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2 rounded-lg text-sm">Tambah</button>
+              <div class="flex gap-1.5">
+                <button type="submit" id="btnSubmitVoucher" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2 rounded-lg text-sm">Tambah</button>
+                <button type="button" id="btnBatalEditVoucher" onclick="batalEditVoucher()" class="hidden bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold px-3 py-2 rounded-lg text-sm">Batal</button>
+              </div>
             </form>
             <div class="overflow-x-auto border rounded-lg">
               <table class="w-full text-left text-sm">
@@ -576,7 +603,7 @@
                   <tr>
                     <th class="px-3 py-2">Nama Voucher</th>
                     <th class="px-3 py-2 text-right">Nominal</th>
-                    <th class="px-3 py-2 text-center">Hapus</th>
+                    <th class="px-3 py-2 text-center">Aksi</th>
                   </tr>
                 </thead>
                 <tbody id="tbodyMasterVoucher" class="divide-y"></tbody>
@@ -631,7 +658,7 @@
               <div>
                 <div class="flex flex-wrap items-center gap-2">
                   <h2 class="text-lg font-bold text-slate-900">Kasir & Manajemen Agen Voucher</h2>
-                  <span class="text-xs font-bold bg-blue-100 text-blue-800 px-2.5 py-0.5 rounded-full">Versi 1.6 &bull; Update 3 Desember 2026</span>
+                  <span class="text-xs font-bold bg-blue-100 text-blue-800 px-2.5 py-0.5 rounded-full">Versi 1.7 &bull; Update 12 Desember 2026</span>
                 </div>
                 <p class="text-sm text-slate-500 mt-1">Panduan operasional kasir lapangan, manajemen stok, piutang agen, dan rekap bulanan.</p>
               </div>
@@ -660,8 +687,8 @@
               <ol class="list-decimal list-inside text-xs text-slate-600 space-y-1.5 leading-relaxed">
                 <li>Pilih <strong>Pelanggan (Nama Agen)</strong> dan pastikan <strong>Periode Tagihan</strong> sesuai bulan berjalan.</li>
                 <li>Sistem otomatis menampilkan <strong>Stok Agen</strong> dan <strong>Piutang Terdaftar</strong> sebelumnya.</li>
-                <li>Pilih paket voucher, isi <strong>Sisa Fisik</strong> di agen dan <strong>Retur</strong> (jika ada voucher rusak), lalu klik <strong>+ Tambah ke Daftar Transaksi</strong>.</li>
-                <li>Masukkan <strong>Jumlah yang Dibayarkan (Rp)</strong>. Kekurangan bayar otomatis tercatat sebagai <strong>Piutang Baru</strong>.</li>
+                <li>Pilih paket voucher, isi <strong>Sisa Fisik</strong> di agen dan <strong>Retur</strong> (jika ada voucher rusak), lalu klik <strong>+ Tambah ke Daftar Transaksi</strong>. Jika ada kesalahan input, klik tombol <strong>Edit</strong> pada baris tabel.</li>
+                <li>Masukkan <strong>Jumlah yang Dibayarkan (Rp)</strong> (otomatis terformat ribuan seperti <code>1.000.000</code>). Kekurangan bayar otomatis tercatat sebagai <strong>Piutang Baru</strong>.</li>
                 <li>Klik <strong>💾 Simpan ke Google Sheet</strong> sebelum mencetak struk atau mengirim rincian ke WhatsApp agen.</li>
               </ol>
             </div>
@@ -674,7 +701,7 @@
               <ol class="list-decimal list-inside text-xs text-slate-600 space-y-1.5 leading-relaxed">
                 <li>Pilih <strong>Pelanggan (Nama Agen)</strong> dan <strong>Periode</strong> penyerahan voucher.</li>
                 <li>Pilih paket voucher, periksa <strong>Sisa Voucher Lama</strong> yang masih dipegang agen, lalu isi jumlah <strong>Tambah Voucher Baru</strong>.</li>
-                <li>Klik <strong>+ Tambah ke Daftar Transaksi</strong> hingga semua paket yang diserahkan masuk ke tabel.</li>
+                <li>Klik <strong>+ Tambah ke Daftar Transaksi</strong> hingga semua paket yang diserahkan masuk ke tabel (bisa di-edit atau dihapus sebelum disimpan).</li>
                 <li>Klik <strong>💾 Simpan ke Google Sheet</strong> untuk memperbarui stok aktif agen, lalu cetak <strong>Tanda Terima Voucher</strong>.</li>
               </ol>
             </div>
@@ -697,11 +724,25 @@
                 <span>Tab 4: Master Data & Akun (Khusus Admin)</span>
               </div>
               <ol class="list-decimal list-inside text-xs text-slate-600 space-y-1.5 leading-relaxed">
-                <li><strong>Kelola Data Agen:</strong> Daftarkan nama agen baru beserta nomor WhatsApp (format <code>08...</code>) agar tombol kirim WA berfungsi otomatis.</li>
-                <li><strong>Kelola Paket Voucher:</strong> Tambah atau hapus jenis durasi/paket voucher beserta harga modal agen.</li>
+                <li><strong>Kelola Data Agen:</strong> Tambah, edit, atau hapus nama agen beserta nomor WhatsApp (format <code>08...</code>).</li>
+                <li><strong>Kelola Paket Voucher:</strong> Tambah, edit, atau hapus jenis durasi/paket voucher beserta nominalnya.</li>
                 <li><strong>Kelola Akun & Password:</strong> Buat akun login untuk <strong>Staf</strong> (akses input & cetak saja) atau ubah password <strong>Admin</strong>.</li>
               </ol>
             </div>
+          </div>
+
+          <!-- Catatan Pembaruan Versi 1.7 -->
+          <div class="bg-slate-900 text-slate-200 rounded-xl p-5 border border-slate-800 space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-blue-400">Catatan Pembaruan — Versi 1.7 (12 Desember 2026)</h3>
+              <span class="text-[11px] text-slate-400">Build: 2026.12.12</span>
+            </div>
+            <ul class="list-disc list-inside text-xs text-slate-300 space-y-1">
+              <li>Form pilihan agen di Tab 1 dan Tab 2 dikosongkan ke penanda <code>-- Pilih Agen --</code> saat pertama kali dibuka maupun saat form direset.</li>
+              <li>Format ribuan otomatis (pemisah titik, misal <code>1.000.000</code>) pada input <strong>Jumlah yang Dibayarkan</strong> di Tab Kasir Penjualan.</li>
+              <li>Penambahan fitur <strong>Edit</strong> pada baris daftar transaksi di kasir sehingga kesalahan input sisa fisik, retur, atau jumlah voucher dapat diperbaiki langsung.</li>
+              <li>Penambahan fitur <strong>Edit</strong> pada <strong>Data Agen</strong> dan <strong>Paket Voucher</strong> di Tab 4 Master Data.</li>
+            </ul>
           </div>
 
           <!-- Catatan Pembaruan Versi 1.6 -->
@@ -795,9 +836,33 @@
     let trxTambah = { id: "", periode: "", agen: "", items: [], saved: false };
     let pendingCetak = { tipe: null, mode: null };
 
+    let editingJualIndex = null;
+    let editingTambahIndex = null;
+    let editingAgenOriginal = null;
+    let editingVoucherOriginal = null;
+
     const formatRupiah = (angka) => {
       return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(Number(angka) || 0);
     };
+
+    function formatRibuan(angka) {
+      const n = Math.max(0, Math.floor(Number(angka) || 0));
+      return n.toLocaleString('id-ID');
+    }
+
+    function parseAngkaRibuan(teks) {
+      const digitsOnly = String(teks || "").replace(/[^0-9]/g, "");
+      return digitsOnly ? Math.max(0, Number(digitsOnly)) : 0;
+    }
+
+    function setNominalBayarInput(angka) {
+      const bersih = Math.max(0, Math.floor(Number(angka) || 0));
+      trxJual.bayar = bersih;
+      const el = document.getElementById("jualBayar");
+      if (el) {
+        el.value = bersih === 0 ? "0" : formatRibuan(bersih);
+      }
+    }
 
     function getPeriodeSekarang() {
       const d = new Date();
@@ -963,12 +1028,15 @@
 
           if (trxJual.agen && !trxJual.saved) {
             trxJual.piutangAwal = getPiutangTerdaftarAgen(trxJual.agen);
+          } else if (!trxJual.agen) {
+            trxJual.piutangAwal = 0;
           }
           document.getElementById("jualPiutangTerdaftar").textContent = formatRupiah(trxJual.piutangAwal);
 
           onSelectPaketJual();
           onSelectPaketTambah();
           renderKeranjangJual();
+          renderKeranjangTambah();
           renderRiwayatTables();
           renderLaporanBulanan();
           renderMasterTables();
@@ -985,8 +1053,19 @@
         const el = document.getElementById(id);
         const prev = el.value;
         el.innerHTML = "";
+
+        const placeholder = new Option("-- Pilih Agen --", "");
+        placeholder.selected = true;
+        placeholder.disabled = true;
+        el.add(placeholder);
+
         db.agen.forEach(a => el.add(new Option(a.Nama_Agen, a.Nama_Agen)));
-        if (prev && db.agen.some(a => a.Nama_Agen === prev)) el.value = prev;
+
+        if (prev && db.agen.some(a => a.Nama_Agen === prev)) {
+          el.value = prev;
+        } else {
+          el.value = "";
+        }
       });
 
       const lapAgen = document.getElementById("lapFilterAgen");
@@ -1007,6 +1086,7 @@
     }
 
     function getStokAktifAgen(namaAgen, namaVoucher, nominal) {
+      if (!namaAgen) return 0;
       const s = db.stokAgen.find(x =>
         String(x.Nama_Agen).trim() === namaAgen &&
         String(x.Nama_Voucher).trim() === namaVoucher &&
@@ -1016,32 +1096,74 @@
     }
 
     function getPiutangTerdaftarAgen(namaAgen) {
+      if (!namaAgen) return 0;
       const p = db.piutangAgen.find(x => String(x.Nama_Agen).trim() === namaAgen);
       return p ? (Number(p.Sisa_Piutang) || 0) : 0;
     }
 
+    function batalEditItemJual() {
+      editingJualIndex = null;
+      const banner = document.getElementById("jualEditBanner");
+      banner.classList.add("hidden");
+      banner.classList.remove("flex");
+      const btn = document.getElementById("btnSubmitItemJual");
+      btn.textContent = "+ Tambah ke Daftar Transaksi";
+      btn.className = "w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-3 rounded-lg text-xs transition";
+      document.getElementById("jualSisa").value = "";
+      document.getElementById("jualRetur").value = "0";
+      onSelectPaketJual();
+    }
+
+    function editItemKeranjangJual(idx) {
+      const item = trxJual.items[idx];
+      if (!item) return;
+
+      editingJualIndex = idx;
+      const banner = document.getElementById("jualEditBanner");
+      banner.classList.remove("hidden");
+      banner.classList.add("flex");
+      const btn = document.getElementById("btnSubmitItemJual");
+      btn.textContent = "💾 Simpan Perubahan Baris";
+      btn.className = "w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2 px-3 rounded-lg text-xs transition";
+
+      const vIdx = db.voucher.findIndex(v =>
+        String(v.Nama_Voucher).trim() === String(item.nama_voucher).trim() &&
+        Number(v.Nominal) === Number(item.nominal)
+      );
+      if (vIdx >= 0) {
+        document.getElementById("jualPaket").value = String(vIdx);
+      }
+      document.getElementById("jualStok").value = item.stok;
+      document.getElementById("jualSisa").value = item.sisa;
+      document.getElementById("jualRetur").value = item.retur;
+      previewItemJual();
+      document.getElementById("jualSisa").focus();
+      document.getElementById("jualSisa").select();
+    }
+
     function bukaTransaksiJualBaru(resetPeriode = false) {
-      const agenDefault = document.getElementById("jualAgen").value || (db.agen[0] ? db.agen[0].Nama_Agen : "");
+      batalEditItemJual();
       const periodeVal = resetPeriode || !document.getElementById("jualPeriode").value
         ? getPeriodeSekarang()
         : document.getElementById("jualPeriode").value;
 
       document.getElementById("jualPeriode").value = periodeVal;
-      const piutangAwal = agenDefault ? getPiutangTerdaftarAgen(agenDefault) : 0;
+      const selectAgen = document.getElementById("jualAgen");
+      if (selectAgen) selectAgen.value = "";
 
       trxJual = {
         id: generateTrxId("TRX"),
         periode: periodeVal,
-        agen: agenDefault,
+        agen: "",
         items: [],
-        piutangAwal: piutangAwal,
+        piutangAwal: 0,
         bayar: 0,
         saved: false
       };
 
       document.getElementById("jualIdDisplay").textContent = trxJual.id;
-      document.getElementById("jualPiutangTerdaftar").textContent = formatRupiah(piutangAwal);
-      document.getElementById("jualBayar").value = "0";
+      document.getElementById("jualPiutangTerdaftar").textContent = formatRupiah(0);
+      setNominalBayarInput(0);
       document.getElementById("jualSisa").value = "";
       document.getElementById("jualRetur").value = "0";
       onSelectPaketJual();
@@ -1050,19 +1172,20 @@
     }
 
     function onChangePelangganJual() {
-      const agenBaru = document.getElementById("jualAgen").value;
+      const agenBaru = document.getElementById("jualAgen").value || "";
       if (trxJual.items.length > 0 && agenBaru !== trxJual.agen) {
-        if (!confirm(`Ganti pelanggan ke "${agenBaru}" akan mengosongkan keranjang transaksi saat ini. Lanjutkan?`)) {
-          document.getElementById("jualAgen").value = trxJual.agen;
+        const labelAgen = agenBaru || "-- Pilih Agen --";
+        if (!confirm(`Ganti pelanggan ke "${labelAgen}" akan mengosongkan keranjang transaksi saat ini. Lanjutkan?`)) {
+          document.getElementById("jualAgen").value = trxJual.agen || "";
           return;
         }
         trxJual.items = [];
       }
+      batalEditItemJual();
       trxJual.agen = agenBaru;
       trxJual.piutangAwal = agenBaru ? getPiutangTerdaftarAgen(agenBaru) : 0;
-      trxJual.bayar = 0;
       trxJual.saved = false;
-      document.getElementById("jualBayar").value = "0";
+      setNominalBayarInput(0);
       document.getElementById("jualPiutangTerdaftar").textContent = formatRupiah(trxJual.piutangAwal);
       onSelectPaketJual();
       renderKeranjangJual();
@@ -1077,7 +1200,10 @@
     }
 
     function onInputBayarJual() {
-      trxJual.bayar = Math.max(0, Number(document.getElementById("jualBayar").value) || 0);
+      const el = document.getElementById("jualBayar");
+      const rawVal = parseAngkaRibuan(el.value);
+      trxJual.bayar = rawVal;
+      el.value = el.value.trim() === "" ? "" : formatRibuan(rawVal);
       trxJual.saved = false;
       renderKeranjangJual();
       updateStatusBadges();
@@ -1106,7 +1232,8 @@
       e.preventDefault();
       const agen = document.getElementById("jualAgen").value;
       const vObj = db.voucher[document.getElementById("jualPaket").value];
-      if (!agen || !vObj) return alert("Pilih pelanggan dan paket voucher.");
+      if (!agen) return alert("Silakan pilih pelanggan (agen) terlebih dahulu.");
+      if (!vObj) return alert("Pilih paket voucher.");
 
       trxJual.agen = agen;
       trxJual.periode = document.getElementById("jualPeriode").value || getPeriodeSekarang();
@@ -1116,7 +1243,6 @@
       const terjual = Math.max(0, stok - sisa - retur);
       const subtotal = terjual * Number(vObj.Nominal);
 
-      const existIdx = trxJual.items.findIndex(x => x.nama_voucher === vObj.Nama_Voucher && Number(x.nominal) === Number(vObj.Nominal));
       const itemData = {
         nama_voucher: vObj.Nama_Voucher,
         nominal: Number(vObj.Nominal),
@@ -1127,21 +1253,42 @@
         jumlah_terjual: subtotal
       };
 
-      if (existIdx >= 0) {
-        trxJual.items[existIdx] = itemData;
+      if (editingJualIndex !== null && trxJual.items[editingJualIndex]) {
+        const duplicateIdx = trxJual.items.findIndex((x, i) =>
+          i !== editingJualIndex &&
+          x.nama_voucher === itemData.nama_voucher &&
+          Number(x.nominal) === Number(itemData.nominal)
+        );
+        if (duplicateIdx >= 0) {
+          trxJual.items[duplicateIdx] = itemData;
+          trxJual.items.splice(editingJualIndex, 1);
+        } else {
+          trxJual.items[editingJualIndex] = itemData;
+        }
+        batalEditItemJual();
       } else {
-        trxJual.items.push(itemData);
+        const existIdx = trxJual.items.findIndex(x => x.nama_voucher === vObj.Nama_Voucher && Number(x.nominal) === Number(vObj.Nominal));
+        if (existIdx >= 0) {
+          trxJual.items[existIdx] = itemData;
+        } else {
+          trxJual.items.push(itemData);
+        }
+        document.getElementById("jualSisa").value = "";
+        document.getElementById("jualRetur").value = "0";
+        previewItemJual();
       }
 
       trxJual.saved = false;
-      document.getElementById("jualSisa").value = "";
-      document.getElementById("jualRetur").value = "0";
-      previewItemJual();
       renderKeranjangJual();
       updateStatusBadges();
     });
 
     function hapusItemKeranjangJual(idx) {
+      if (editingJualIndex === idx) {
+        batalEditItemJual();
+      } else if (editingJualIndex !== null && idx < editingJualIndex) {
+        editingJualIndex -= 1;
+      }
       trxJual.items.splice(idx, 1);
       trxJual.saved = false;
       renderKeranjangJual();
@@ -1166,7 +1313,7 @@
       const agenObj = db.agen.find(a => a.Nama_Agen === trxJual.agen);
       document.getElementById("strukJualId").textContent = trxJual.id || "-";
       document.getElementById("strukJualPeriode").textContent = formatPeriodeLabel(trxJual.periode);
-      document.getElementById("strukJualAgen").textContent = trxJual.agen || "-";
+      document.getElementById("strukJualAgen").textContent = trxJual.agen || "-- PILIH AGEN --";
       document.getElementById("strukJualWa").textContent = agenObj ? agenObj.No_WA : "-";
       document.getElementById("strukJualWaktu").textContent = getWaktuSekarang();
 
@@ -1174,17 +1321,19 @@
         tbody.innerHTML = `<tr><td colspan="8" class="px-3 py-4 text-center text-slate-400">Keranjang transaksi masih kosong. Tambahkan paket voucher di atas.</td></tr>`;
       } else {
         trxJual.items.forEach((item, idx) => {
+          const isEditing = editingJualIndex === idx;
           tbody.innerHTML += `
-            <tr>
+            <tr class="${isEditing ? 'bg-amber-50' : ''}">
               <td class="px-3 py-2 font-semibold">${item.nama_voucher}</td>
               <td class="px-3 py-2 text-right">${formatRupiah(item.nominal)}</td>
               <td class="px-3 py-2 text-right">${item.stok}</td>
-              <td class="px-3 py-2 text-right">${item.sisa}</td>
+              <td class="px-3 py-2 text-right font-semibold">${item.sisa}</td>
               <td class="px-3 py-2 text-right text-amber-600">${item.retur}</td>
               <td class="px-3 py-2 text-right font-bold text-blue-600">${item.terjual}</td>
               <td class="px-3 py-2 text-right font-bold text-emerald-600">${formatRupiah(item.jumlah_terjual)}</td>
-              <td class="px-3 py-2 text-center">
-                <button type="button" onclick="hapusItemKeranjangJual(${idx})" class="text-red-500 hover:underline font-semibold">✕</button>
+              <td class="px-3 py-2 text-center whitespace-nowrap space-x-2">
+                <button type="button" onclick="editItemKeranjangJual(${idx})" class="text-amber-600 hover:underline font-semibold">Edit</button>
+                <button type="button" onclick="hapusItemKeranjangJual(${idx})" class="text-red-500 hover:underline font-semibold">Hapus</button>
               </td>
             </tr>
           `;
@@ -1218,12 +1367,16 @@
     }
 
     async function simpanTransaksiJual(silent = false) {
+      if (!trxJual.agen) {
+        alert("Silakan pilih pelanggan (agen) terlebih dahulu.");
+        return false;
+      }
       if (trxJual.items.length === 0) {
         alert("Tambahkan minimal 1 paket voucher ke keranjang transaksi.");
         return false;
       }
       const periodeVal = document.getElementById("jualPeriode").value || getPeriodeSekarang();
-      const bayarVal = Math.max(0, Number(document.getElementById("jualBayar").value) || 0);
+      const bayarVal = parseAngkaRibuan(document.getElementById("jualBayar").value);
 
       document.getElementById("loadingBar").classList.remove("hidden");
       try {
@@ -1242,7 +1395,7 @@
         const data = await res.json();
         if (data.status === "success") {
           trxJual.periode = periodeVal;
-          trxJual.bayar = bayarVal;
+          setNominalBayarInput(bayarVal);
           trxJual.saved = true;
           updateStatusBadges();
           await loadAllData();
@@ -1260,17 +1413,58 @@
       }
     }
 
+    function batalEditItemTambah() {
+      editingTambahIndex = null;
+      const banner = document.getElementById("tmbEditBanner");
+      banner.classList.add("hidden");
+      banner.classList.remove("flex");
+      const btn = document.getElementById("btnSubmitItemTambah");
+      btn.textContent = "+ Tambah ke Daftar Transaksi";
+      btn.className = "w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-3 rounded-lg text-xs transition";
+      document.getElementById("tmbQty").value = "";
+      onSelectPaketTambah();
+    }
+
+    function editItemKeranjangTambah(idx) {
+      const item = trxTambah.items[idx];
+      if (!item) return;
+
+      editingTambahIndex = idx;
+      const banner = document.getElementById("tmbEditBanner");
+      banner.classList.remove("hidden");
+      banner.classList.add("flex");
+      const btn = document.getElementById("btnSubmitItemTambah");
+      btn.textContent = "💾 Simpan Perubahan Baris";
+      btn.className = "w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2 px-3 rounded-lg text-xs transition";
+
+      const vIdx = db.voucher.findIndex(v =>
+        String(v.Nama_Voucher).trim() === String(item.nama_voucher).trim() &&
+        Number(v.Nominal) === Number(item.nominal)
+      );
+      if (vIdx >= 0) {
+        document.getElementById("tmbPaket").value = String(vIdx);
+      }
+      document.getElementById("tmbSisaLama").value = item.sisa_lama;
+      document.getElementById("tmbQty").value = item.tambah_qty;
+      previewItemTambah();
+      document.getElementById("tmbQty").focus();
+      document.getElementById("tmbQty").select();
+    }
+
     function bukaTransaksiTambahBaru(resetPeriode = false) {
-      const agenDefault = document.getElementById("tmbAgen").value || (db.agen[0] ? db.agen[0].Nama_Agen : "");
+      batalEditItemTambah();
       const periodeVal = resetPeriode || !document.getElementById("tmbPeriode").value
         ? getPeriodeSekarang()
         : document.getElementById("tmbPeriode").value;
 
       document.getElementById("tmbPeriode").value = periodeVal;
+      const selectAgen = document.getElementById("tmbAgen");
+      if (selectAgen) selectAgen.value = "";
+
       trxTambah = {
         id: generateTrxId("TMB"),
         periode: periodeVal,
-        agen: agenDefault,
+        agen: "",
         items: [],
         saved: false
       };
@@ -1282,14 +1476,16 @@
     }
 
     function onChangePelangganTambah() {
-      const agenBaru = document.getElementById("tmbAgen").value;
+      const agenBaru = document.getElementById("tmbAgen").value || "";
       if (trxTambah.items.length > 0 && agenBaru !== trxTambah.agen) {
-        if (!confirm(`Ganti pelanggan ke "${agenBaru}" akan mengosongkan keranjang tambah voucher saat ini. Lanjutkan?`)) {
-          document.getElementById("tmbAgen").value = trxTambah.agen;
+        const labelAgen = agenBaru || "-- Pilih Agen --";
+        if (!confirm(`Ganti pelanggan ke "${labelAgen}" akan mengosongkan keranjang tambah voucher saat ini. Lanjutkan?`)) {
+          document.getElementById("tmbAgen").value = trxTambah.agen || "";
           return;
         }
         trxTambah.items = [];
       }
+      batalEditItemTambah();
       trxTambah.agen = agenBaru;
       trxTambah.saved = false;
       onSelectPaketTambah();
@@ -1315,7 +1511,8 @@
       e.preventDefault();
       const agen = document.getElementById("tmbAgen").value;
       const vObj = db.voucher[document.getElementById("tmbPaket").value];
-      if (!agen || !vObj) return alert("Pilih pelanggan dan paket voucher.");
+      if (!agen) return alert("Silakan pilih pelanggan (agen) terlebih dahulu.");
+      if (!vObj) return alert("Pilih paket voucher.");
 
       trxTambah.agen = agen;
       trxTambah.periode = document.getElementById("tmbPeriode").value || getPeriodeSekarang();
@@ -1324,7 +1521,6 @@
       if (tambahQty <= 0) return alert("Masukkan jumlah penambahan voucher.");
 
       const totalStok = sisaLama + tambahQty;
-      const existIdx = trxTambah.items.findIndex(x => x.nama_voucher === vObj.Nama_Voucher && Number(x.nominal) === Number(vObj.Nominal));
       const itemData = {
         nama_voucher: vObj.Nama_Voucher,
         nominal: Number(vObj.Nominal),
@@ -1333,20 +1529,41 @@
         total_stok: totalStok
       };
 
-      if (existIdx >= 0) {
-        trxTambah.items[existIdx] = itemData;
+      if (editingTambahIndex !== null && trxTambah.items[editingTambahIndex]) {
+        const duplicateIdx = trxTambah.items.findIndex((x, i) =>
+          i !== editingTambahIndex &&
+          x.nama_voucher === itemData.nama_voucher &&
+          Number(x.nominal) === Number(itemData.nominal)
+        );
+        if (duplicateIdx >= 0) {
+          trxTambah.items[duplicateIdx] = itemData;
+          trxTambah.items.splice(editingTambahIndex, 1);
+        } else {
+          trxTambah.items[editingTambahIndex] = itemData;
+        }
+        batalEditItemTambah();
       } else {
-        trxTambah.items.push(itemData);
+        const existIdx = trxTambah.items.findIndex(x => x.nama_voucher === vObj.Nama_Voucher && Number(x.nominal) === Number(vObj.Nominal));
+        if (existIdx >= 0) {
+          trxTambah.items[existIdx] = itemData;
+        } else {
+          trxTambah.items.push(itemData);
+        }
+        document.getElementById("tmbQty").value = "";
+        previewItemTambah();
       }
 
       trxTambah.saved = false;
-      document.getElementById("tmbQty").value = "";
-      previewItemTambah();
       renderKeranjangTambah();
       updateStatusBadges();
     });
 
     function hapusItemKeranjangTambah(idx) {
+      if (editingTambahIndex === idx) {
+        batalEditItemTambah();
+      } else if (editingTambahIndex !== null && idx < editingTambahIndex) {
+        editingTambahIndex -= 1;
+      }
       trxTambah.items.splice(idx, 1);
       trxTambah.saved = false;
       renderKeranjangTambah();
@@ -1362,7 +1579,7 @@
       const agenObj = db.agen.find(a => a.Nama_Agen === trxTambah.agen);
       document.getElementById("strukTmbId").textContent = trxTambah.id || "-";
       document.getElementById("strukTmbPeriode").textContent = formatPeriodeLabel(document.getElementById("tmbPeriode").value || trxTambah.periode);
-      document.getElementById("strukTmbAgen").textContent = trxTambah.agen || "-";
+      document.getElementById("strukTmbAgen").textContent = trxTambah.agen || "-- PILIH AGEN --";
       document.getElementById("strukTmbWa").textContent = agenObj ? agenObj.No_WA : "-";
       document.getElementById("strukTmbWaktu").textContent = getWaktuSekarang();
 
@@ -1373,17 +1590,19 @@
         tbody.innerHTML = `<tr><td colspan="6" class="px-3 py-4 text-center text-slate-400">Daftar penambahan voucher masih kosong.</td></tr>`;
       } else {
         trxTambah.items.forEach((item, idx) => {
+          const isEditing = editingTambahIndex === idx;
           totalQty += item.total_stok;
           totalRp += item.total_stok * item.nominal;
           tbody.innerHTML += `
-            <tr>
+            <tr class="${isEditing ? 'bg-amber-50' : ''}">
               <td class="px-3 py-2 font-semibold">${item.nama_voucher}</td>
               <td class="px-3 py-2 text-right">${formatRupiah(item.nominal)}</td>
               <td class="px-3 py-2 text-right">${item.sisa_lama}</td>
               <td class="px-3 py-2 text-right font-bold text-indigo-600">+${item.tambah_qty}</td>
               <td class="px-3 py-2 text-right font-bold">${item.total_stok}</td>
-              <td class="px-3 py-2 text-center">
-                <button type="button" onclick="hapusItemKeranjangTambah(${idx})" class="text-red-500 hover:underline font-semibold">✕</button>
+              <td class="px-3 py-2 text-center whitespace-nowrap space-x-2">
+                <button type="button" onclick="editItemKeranjangTambah(${idx})" class="text-amber-600 hover:underline font-semibold">Edit</button>
+                <button type="button" onclick="hapusItemKeranjangTambah(${idx})" class="text-red-500 hover:underline font-semibold">Hapus</button>
               </td>
             </tr>
           `;
@@ -1407,6 +1626,10 @@
     }
 
     async function simpanTransaksiTambah(silent = false) {
+      if (!trxTambah.agen) {
+        alert("Silakan pilih pelanggan (agen) terlebih dahulu.");
+        return false;
+      }
       if (trxTambah.items.length === 0) {
         alert("Tambahkan minimal 1 paket voucher ke daftar transaksi.");
         return false;
@@ -1693,6 +1916,7 @@
     }
 
     function muatTransaksiJual(idTrx) {
+      batalEditItemJual();
       const group = kelompokkanPenjualan().find(g => g.id === idTrx);
       if (!group) return;
 
@@ -1712,13 +1936,14 @@
       document.getElementById("jualPeriode").value = trxJual.periode;
       document.getElementById("jualAgen").value = trxJual.agen;
       document.getElementById("jualPiutangTerdaftar").textContent = formatRupiah(trxJual.piutangAwal);
-      document.getElementById("jualBayar").value = String(trxJual.bayar);
+      setNominalBayarInput(trxJual.bayar);
       renderKeranjangJual();
       updateStatusBadges();
       switchTab("tabKasirJual");
     }
 
     function muatTransaksiTambah(idTrx) {
+      batalEditItemTambah();
       const rows = db.tambahVoucher.filter(m => String(m.ID_Transaksi || "TANPA-ID").trim() === idTrx);
       if (rows.length === 0) return;
       trxTambah = {
@@ -1756,22 +1981,28 @@
       const tbodyAgen = document.getElementById("tbodyMasterAgen");
       tbodyAgen.innerHTML = db.agen.length === 0
         ? `<tr><td colspan="3" class="px-3 py-4 text-center text-slate-400 text-xs">Belum ada data agen.</td></tr>`
-        : db.agen.map(a => `
+        : db.agen.map((a, idx) => `
             <tr>
               <td class="px-3 py-2 font-medium">${a.Nama_Agen}</td>
               <td class="px-3 py-2">${a.No_WA || "-"}</td>
-              <td class="px-3 py-2 text-center"><button onclick="hapusAgen('${a.Nama_Agen}')" class="text-red-600 hover:underline text-xs">Hapus</button></td>
+              <td class="px-3 py-2 text-center whitespace-nowrap space-x-2">
+                <button onclick="mulaiEditAgen(${idx})" class="text-amber-600 hover:underline text-xs font-semibold">Edit</button>
+                <button onclick="hapusAgen('${a.Nama_Agen}')" class="text-red-600 hover:underline text-xs font-semibold">Hapus</button>
+              </td>
             </tr>
           `).join("");
 
       const tbodyVoucher = document.getElementById("tbodyMasterVoucher");
       tbodyVoucher.innerHTML = db.voucher.length === 0
         ? `<tr><td colspan="3" class="px-3 py-4 text-center text-slate-400 text-xs">Belum ada data voucher.</td></tr>`
-        : db.voucher.map(v => `
+        : db.voucher.map((v, idx) => `
             <tr>
               <td class="px-3 py-2 font-medium">${v.Nama_Voucher}</td>
               <td class="px-3 py-2 text-right">${formatRupiah(v.Nominal)}</td>
-              <td class="px-3 py-2 text-center"><button onclick="hapusVoucher('${v.Nama_Voucher}', ${v.Nominal})" class="text-red-600 hover:underline text-xs">Hapus</button></td>
+              <td class="px-3 py-2 text-center whitespace-nowrap space-x-2">
+                <button onclick="mulaiEditVoucher(${idx})" class="text-amber-600 hover:underline text-xs font-semibold">Edit</button>
+                <button onclick="hapusVoucher('${v.Nama_Voucher}', ${v.Nominal})" class="text-red-600 hover:underline text-xs font-semibold">Hapus</button>
+              </td>
             </tr>
           `).join("");
 
@@ -1793,6 +2024,54 @@
               </tr>
             `;
           }).join("");
+    }
+
+    function mulaiEditAgen(idx) {
+      const a = db.agen[idx];
+      if (!a) return;
+      editingAgenOriginal = { nama_agen: String(a.Nama_Agen || "").trim(), no_wa: String(a.No_WA || "").trim() };
+      document.getElementById("newNamaAgen").value = editingAgenOriginal.nama_agen;
+      document.getElementById("newWaAgen").value = editingAgenOriginal.no_wa;
+      document.getElementById("badgeEditAgen").classList.remove("hidden");
+      document.getElementById("btnBatalEditAgen").classList.remove("hidden");
+      const btn = document.getElementById("btnSubmitAgen");
+      btn.textContent = "Simpan";
+      btn.className = "bg-amber-600 hover:bg-amber-700 text-white font-semibold px-4 py-2 rounded-lg text-sm";
+      document.getElementById("newNamaAgen").focus();
+    }
+
+    function batalEditAgen() {
+      editingAgenOriginal = null;
+      document.getElementById("formAddAgen").reset();
+      document.getElementById("badgeEditAgen").classList.add("hidden");
+      document.getElementById("btnBatalEditAgen").classList.add("hidden");
+      const btn = document.getElementById("btnSubmitAgen");
+      btn.textContent = "Tambah";
+      btn.className = "bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2 rounded-lg text-sm";
+    }
+
+    function mulaiEditVoucher(idx) {
+      const v = db.voucher[idx];
+      if (!v) return;
+      editingVoucherOriginal = { nama_voucher: String(v.Nama_Voucher || "").trim(), nominal: Number(v.Nominal) || 0 };
+      document.getElementById("newNamaVoucher").value = editingVoucherOriginal.nama_voucher;
+      document.getElementById("newNominalVoucher").value = editingVoucherOriginal.nominal;
+      document.getElementById("badgeEditVoucher").classList.remove("hidden");
+      document.getElementById("btnBatalEditVoucher").classList.remove("hidden");
+      const btn = document.getElementById("btnSubmitVoucher");
+      btn.textContent = "Simpan";
+      btn.className = "bg-amber-600 hover:bg-amber-700 text-white font-semibold px-4 py-2 rounded-lg text-sm";
+      document.getElementById("newNamaVoucher").focus();
+    }
+
+    function batalEditVoucher() {
+      editingVoucherOriginal = null;
+      document.getElementById("formAddVoucher").reset();
+      document.getElementById("badgeEditVoucher").classList.add("hidden");
+      document.getElementById("btnBatalEditVoucher").classList.add("hidden");
+      const btn = document.getElementById("btnSubmitVoucher");
+      btn.textContent = "Tambah";
+      btn.className = "bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2 rounded-lg text-sm";
     }
 
     function isiFormEditUser(username, password, role) {
@@ -1825,13 +2104,48 @@
       const nama_agen = document.getElementById("newNamaAgen").value.trim();
       const no_wa = document.getElementById("newWaAgen").value.trim();
       document.getElementById("loadingBar").classList.remove("hidden");
-      await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "addAgen", nama_agen, no_wa }) });
-      document.getElementById("formAddAgen").reset();
-      await loadAllData();
+      try {
+        if (editingAgenOriginal) {
+          const res = await fetch(SCRIPT_URL, {
+            method: "POST",
+            body: JSON.stringify({
+              action: "updateAgen",
+              old_nama_agen: editingAgenOriginal.nama_agen,
+              nama_agen,
+              no_wa
+            })
+          });
+          let ok = false;
+          try {
+            const data = await res.json();
+            ok = data.status === "success";
+          } catch (_) {
+            ok = res.ok;
+          }
+          if (!ok) {
+            await fetch(SCRIPT_URL, {
+              method: "POST",
+              body: JSON.stringify({ action: "deleteAgen", nama_agen: editingAgenOriginal.nama_agen })
+            });
+            await fetch(SCRIPT_URL, {
+              method: "POST",
+              body: JSON.stringify({ action: "addAgen", nama_agen, no_wa })
+            });
+          }
+          batalEditAgen();
+        } else {
+          await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "addAgen", nama_agen, no_wa }) });
+          document.getElementById("formAddAgen").reset();
+        }
+        await loadAllData();
+      } finally {
+        document.getElementById("loadingBar").classList.add("hidden");
+      }
     });
 
     async function hapusAgen(nama_agen) {
       if (!confirm(`Hapus agen "${nama_agen}"?`)) return;
+      if (editingAgenOriginal && editingAgenOriginal.nama_agen === nama_agen) batalEditAgen();
       document.getElementById("loadingBar").classList.remove("hidden");
       await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "deleteAgen", nama_agen }) });
       await loadAllData();
@@ -1840,15 +2154,57 @@
     document.getElementById("formAddVoucher").addEventListener("submit", async (e) => {
       e.preventDefault();
       const nama_voucher = document.getElementById("newNamaVoucher").value.trim();
-      const nominal = document.getElementById("newNominalVoucher").value;
+      const nominal = Number(document.getElementById("newNominalVoucher").value) || 0;
       document.getElementById("loadingBar").classList.remove("hidden");
-      await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "addVoucher", nama_voucher, nominal }) });
-      document.getElementById("formAddVoucher").reset();
-      await loadAllData();
+      try {
+        if (editingVoucherOriginal) {
+          const res = await fetch(SCRIPT_URL, {
+            method: "POST",
+            body: JSON.stringify({
+              action: "updateVoucher",
+              old_nama_voucher: editingVoucherOriginal.nama_voucher,
+              old_nominal: editingVoucherOriginal.nominal,
+              nama_voucher,
+              nominal
+            })
+          });
+          let ok = false;
+          try {
+            const data = await res.json();
+            ok = data.status === "success";
+          } catch (_) {
+            ok = res.ok;
+          }
+          if (!ok) {
+            await fetch(SCRIPT_URL, {
+              method: "POST",
+              body: JSON.stringify({
+                action: "deleteVoucher",
+                nama_voucher: editingVoucherOriginal.nama_voucher,
+                nominal: editingVoucherOriginal.nominal
+              })
+            });
+            await fetch(SCRIPT_URL, {
+              method: "POST",
+              body: JSON.stringify({ action: "addVoucher", nama_voucher, nominal })
+            });
+          }
+          batalEditVoucher();
+        } else {
+          await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "addVoucher", nama_voucher, nominal }) });
+          document.getElementById("formAddVoucher").reset();
+        }
+        await loadAllData();
+      } finally {
+        document.getElementById("loadingBar").classList.add("hidden");
+      }
     });
 
     async function hapusVoucher(nama_voucher, nominal) {
       if (!confirm(`Hapus paket "${nama_voucher} (${formatRupiah(nominal)})"?`)) return;
+      if (editingVoucherOriginal && editingVoucherOriginal.nama_voucher === nama_voucher && Number(editingVoucherOriginal.nominal) === Number(nominal)) {
+        batalEditVoucher();
+      }
       document.getElementById("loadingBar").classList.remove("hidden");
       await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "deleteVoucher", nama_voucher, nominal }) });
       await loadAllData();
